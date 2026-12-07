@@ -29,7 +29,7 @@ targets = [
     "x86_64-pc-windows-msvc",
 ]
 
-# NB: Use "--features bindgen" to generate bindings.
+# NB: Use "--features bindgen,doxygen-rs" to generate bindings.
 build = "build.rs"
 
 [lib]
@@ -40,11 +40,11 @@ doctest = false
 libc = "0.2.175"
 
 [build-dependencies]
-bindgen = { version = "0.71.1", default-features = false, optional = true, features = [
+bindgen = { version = "0.73.2", default-features = false, optional = true, features = [
     "runtime",
 ] }
 cc = "1.2.37"
-doxygen-rs = "0.4.2"
+doxygen-rs = { version = "0.4.2", optional = true }
 
 [features]
 default = []
