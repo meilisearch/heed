@@ -32,7 +32,6 @@ heed-traits = { version = "0.20.0", path = "../heed-traits" }
 heed-types = { version = "0.21.0", default-features = false, path = "../heed-types" }
 libc = "0.2.175"
 lmdb-master-sys = { version = "0.2.6", path = "../lmdb-master-sys" }
-once_cell = "1.21.3"
 page_size = "0.6.0"
 serde = { version = "1.0.223", features = ["derive"], optional = true }
 synchronoise = "1.0.1"
