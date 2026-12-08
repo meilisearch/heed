@@ -3,6 +3,9 @@ extern crate cc;
 #[cfg(feature = "bindgen")]
 extern crate bindgen;
 
+#[cfg(feature = "doxygen-rs")]
+extern crate doxygen_rs;
+
 #[cfg(feature = "bindgen")]
 #[path = "bindgen.rs"]
 mod generate;
