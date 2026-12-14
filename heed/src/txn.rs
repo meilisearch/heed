@@ -57,6 +57,8 @@ pub struct RoTxn<'e, T = AnyTls> {
 struct RoTxnInner<'e> {
     /// Makes the struct covariant and !Sync
     pub(crate) txn: Option<NonNull<ffi::MDB_txn>>,
+    /// Safety: Keep this Arc to make sure calling `RoTxn::static_read_txn`
+    ///         doesn't drop the env and triggers a Use After Free error.
     env: Cow<'e, Arc<EnvInner>>,
 }
 
