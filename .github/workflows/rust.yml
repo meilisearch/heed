@@ -103,6 +103,7 @@ jobs:
         # Skip it if the CI is running with the heed3 Cargo.toml
         if: ${{ steps.check_toml.outputs.should_skip == 'false' }}
         run: |
+          sudo apt update
           sudo apt install -y valgrind
           cargo clean
           cargo check --all-features -p heed
@@ -123,6 +124,7 @@ jobs:
           override: true
       - name: Run cargo test
         run: |
+          sudo apt update
           sudo apt install -y valgrind
           cargo clean
           bash convert-to-heed3.sh
