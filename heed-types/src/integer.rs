@@ -48,7 +48,21 @@ macro_rules! define_type {
         #[doc = "Encodable version of [`"]
         #[doc = stringify!($native)]
         #[doc = "`]."]
-
+        ///
+        /// # Ordering
+        ///
+        /// By default, LMDB compares keys and `DUP_SORT` values byte by byte. Only
+        /// [`BigEndian`](byteorder::BigEndian) makes this match the numeric order.
+        /// With [`LittleEndian`](byteorder::LittleEndian), and
+        /// [`NativeEndian`](byteorder::NativeEndian) on little-endian targets, 256 is sorted
+        /// before 1, so iterating over or deleting a range can include unexpected keys. Getting
+        /// or putting a single key, and storing plain values, work with any endianness.
+        ///
+        /// Even in big endian, negative numbers of the signed types are sorted after the
+        /// positive ones.
+        ///
+        /// For native-endian unsigned keys of the size of a `u32` or `usize`, heed's
+        /// `IntegerComparator` also gives the numeric order.
         pub struct $name<O>(PhantomData<O>);
 
         impl<O: ByteOrder> BytesEncode<'_> for $name<O> {

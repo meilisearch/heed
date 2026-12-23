@@ -220,6 +220,10 @@ impl<T, KC, DC, C, CDUP> Copy for DatabaseOpenOptions<'_, '_, T, KC, DC, C, CDUP
 /// Thanks to their bytes representation, heed is able to iterate over them
 /// from the lowest to the highest.
 ///
+/// With the default comparator, big endian is the only byte order that sorts numbers this way,
+/// and negative numbers still come after the positive ones. For native-endian unsigned keys of
+/// the size of a `u32` or `usize`, you can use the [`IntegerComparator`] instead.
+///
 /// ```
 /// # use std::fs;
 /// # use std::path::Path;
@@ -3141,6 +3145,52 @@ mod tests {
         }
 
         assert_eq!(i, range.end - range.start);
+        Ok(())
+    }
+
+    /// Returns the given keys in the order the database iterates over them.
+    fn iteration_order<KC, C, T>(keys: impl IntoIterator<Item = T>) -> Result<Vec<T>>
+    where
+        KC: for<'a> BytesEncode<'a, EItem = T> + for<'a> BytesDecode<'a, DItem = T> + 'static,
+        C: Comparator + 'static,
+    {
+        let dir = tempfile::tempdir()?;
+        let env = unsafe { EnvOpenOptions::new().max_dbs(1).open(dir.path())? };
+        let wtxn = env.write_txn()?;
+        let db = env
+            .create_databases_and_commit(wtxn, |dbo, wtxn| {
+                dbo.database_options()
+                    .types::<KC, Unit>()
+                    .key_comparator::<C>()
+                    .name("keys")
+                    .create(wtxn)
+                    .map(CommitOrAbort::<_, ()>::Commit)
+            })?
+            .unwrap_commit();
+
+        let mut wtxn = env.write_txn()?;
+        for key in keys {
+            db.put(&mut wtxn, &key, &())?;
+        }
+        let keys = db.iter(&wtxn)?.map(|entry| Ok(entry?.0)).collect();
+        keys
+    }
+
+    #[test]
+    fn integer_keys_order() -> Result<()> {
+        // Enough keys to get branch pages, where LMDB can use a different comparison function.
+        let numeric: Vec<u64> = (0..2000).collect();
+        let keys = || numeric.iter().rev().copied();
+
+        assert_eq!(iteration_order::<U64<BigEndian>, DefaultComparator, _>(keys())?, numeric);
+        #[cfg(target_pointer_width = "64")]
+        assert_eq!(iteration_order::<U64<NativeEndian>, IntegerComparator, _>(keys())?, numeric);
+
+        let little = iteration_order::<U64<LittleEndian>, DefaultComparator, _>([1, 2, 256])?;
+        assert_eq!(little, [256, 1, 2]);
+        let signed = iteration_order::<I64<BigEndian>, DefaultComparator, _>([-1, 0, 1])?;
+        assert_eq!(signed, [0, 1, -1]);
+
         Ok(())
     }
 }
