@@ -52,6 +52,27 @@ To facilitate work on heed3, utilize the `convert-to-heed3.sh` script.
 
 This script conveniently moves the `heed3/Cargo.toml` file to the `heed/` folder, updates the `heed::` references to `heed3::`, and generates a commit for easy rollback if needed.
 
+## Feature flags
+
+`heed` and `heed3` expose the same set of Cargo features. Enable them in your `Cargo.toml`, for example `heed = { version = "0.23", features = ["serde-rmp"] }`.
+
+| Feature | Default | Description |
+| --- | --- | --- |
+| `serde` | yes | Makes some types serializable, such as `EnvOpenOptions`. |
+| `serde-bincode` | yes | Enables the `SerdeBincode` type, which encodes values with `bincode`. |
+| `serde-json` | yes | Enables the `SerdeJson` type, which encodes values as JSON with `serde_json`. |
+| `serde-rmp` | no | Enables the `SerdeRmp` type, which encodes values with MessagePack (`rmp-serde`). |
+| `preserve_order` | no | Forwards the `preserve_order` feature of `serde_json`, for `SerdeJson`. |
+| `arbitrary_precision` | no | Forwards the `arbitrary_precision` feature of `serde_json`, for `SerdeJson`. |
+| `raw_value` | no | Forwards the `raw_value` feature of `serde_json`, for `SerdeJson`. |
+| `unbounded_depth` | no | Forwards the `unbounded_depth` feature of `serde_json`, for `SerdeJson`. |
+| `posix-sem` | no | Builds LMDB with POSIX semaphores instead of System V semaphores; required for Apple's App Sandbox on iOS and macOS. |
+| `mdb_idl_logn_8` … `mdb_idl_logn_16` | no | Sets LMDB's `MDB_IDL_LOGN` macro to the number in the feature name, which sizes the free and dirty page lists and so the memory an environment reserves in read-write mode. The features are mutually exclusive: enabling more than one fails to compile. |
+| `longer-keys` | no | Builds LMDB with `-DMDB_MAXKEYSIZE=0`, allowing keys longer than 511 bytes; `Env::max_key_size` gives the limit of the current architecture. Also lifts the 511-byte value limit for `DUP_SORT` databases. |
+| `use-valgrind` | no | Builds LMDB with `-DUSE_VALGRIND=1` for better Valgrind support; needs Valgrind's `memcheck.h` (the `valgrind-devel` RPM). |
+
+The crates differ in the LMDB branch they wrap: `heed` uses `mdb.master`, while `heed3` uses `mdb.master3`, which adds encryption-at-rest (`EncryptedEnv`, `EncryptedDatabase`) and checksumming; see the `heed3-encrypted` example.
+
 ## Building from Source
 
 You can use this command to clone the repository:
